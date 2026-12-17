@@ -1,0 +1,15 @@
+PhysicsLib
+Copyright (c) 2026 The authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It contains no third-party source files. At build time it depends on the
+following projects, which are fetched by Lake and are not redistributed here:
+
+- Physlib  (https://github.com/leanprover-community/physlib)  - Apache License 2.0
+- Mathlib  (https://github.com/leanprover-community/mathlib4) - Apache License 2.0
+- Mathlib's own dependencies: Batteries, Aesop, Qq, ProofWidgets4, Plausible,
+  LeanSearchClient and import-graph (Apache License 2.0), and lean4-cli
+  (https://github.com/leanprover/lean4-cli, MIT License).
+
+The Lean 4 toolchain is licensed under the Apache License 2.0.

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this library, please cite it as below, and also cite Mathlib and Physlib."
+title: "PhysicsLib: machine-checked undergraduate physics in Lean 4"
+type: software
+authors:
+  - name: "The PhysicsLib authors"
+license: Apache-2.0
+date-released: 2026-12-17
+abstract: >-
+  A Lean 4 library of kernel-checked results from classical mechanics, electromagnetism
+  and quantum mechanics, built on Mathlib and Physlib. The results were written by AI
+  coding agents and checked by the Lean kernel.
+keywords:
+  - Lean 4
+  - formal verification
+  - physics
+  - Mathlib
+  - Physlib
