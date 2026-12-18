@@ -10,6 +10,8 @@ matrices `Matrix (Fin 2) (Fin 2) ℂ`, together with their basic algebraic relat
 * distinct Pauli matrices anticommute, and the cyclic commutators are
   `[σₓ, σᵧ] = 2i σ_z` and its cyclic variants;
 * each Pauli matrix has trace zero.
+* the Hadamard gate `H = [[1, 1], [1, -1]] / √2`: it is self-inverse (`H² = I`) and unitary,
+  and conjugates the Pauli matrices as `H σ_z H = σₓ` and `H σₓ H = σ_z`.
 
 These are the raw matrix forms used by the density-matrix and Bloch-vector developments in
 this area. (The unitary-group versions of the Pauli gates, `Qubit.X`, `Qubit.Y`, `Qubit.Z`,
@@ -170,5 +172,77 @@ theorem pauliMat_anticomm (i j : Fin 3) (hij : i ≠ j) :
   · simpa using pauliZ_anticomm_pauliX
   · rw [add_comm]; simpa using pauliY_anticomm_pauliZ
   · exact absurd rfl hij
+
+/-! ### The Hadamard gate -/
+
+section
+
+/-- The Hadamard gate `H = [[1, 1], [1, -1]] / √2`, the single-qubit gate mapping
+`|0⟩ ↦ |+⟩` and `|1⟩ ↦ |-⟩`; it is its own inverse and conjugates σ_z to σₓ.
+Source: Nielsen & Chuang, QCI (2010), §2.1.3 (Fig. 2.2, the Hadamard gate) and §4.1. -/
+noncomputable def hadamard : Matrix (Fin 2) (Fin 2) ℂ :=
+  ((1 / Real.sqrt 2 : ℝ) : ℂ) • !![(1 : ℂ), 1; 1, -1]
+
+private theorem hadamard_coeff_sq :
+    ((1 / Real.sqrt 2 : ℝ) : ℂ) * ((1 / Real.sqrt 2 : ℝ) : ℂ) * 2 = 1 := by
+  have h : (1 / Real.sqrt 2 : ℝ) * (1 / Real.sqrt 2) * 2 = 1 := by
+    field_simp
+    rw [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
+  exact_mod_cast h
+
+private theorem m_mul_m :
+    (!![1, 1; 1, -1] : Matrix (Fin 2) (Fin 2) ℂ) * !![1, 1; 1, -1] =
+      (2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply] <;> ring
+
+private theorem m_mul_pauliZ_mul_m :
+    (!![1, 1; 1, -1] : Matrix (Fin 2) (Fin 2) ℂ) * pauliZ * !![1, 1; 1, -1] =
+      (2 : ℂ) • pauliX := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, pauliX, pauliZ] <;> ring
+
+private theorem m_mul_pauliX_mul_m :
+    (!![1, 1; 1, -1] : Matrix (Fin 2) (Fin 2) ℂ) * pauliX * !![1, 1; 1, -1] =
+      (2 : ℂ) • pauliZ := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, pauliX, pauliZ] <;> ring
+
+/-- The Hadamard gate is self-inverse: `H · H = I`. -/
+theorem hadamard_sq : hadamard * hadamard = 1 := by
+  simp only [hadamard]
+  rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, m_mul_m, smul_smul, hadamard_coeff_sq,
+    one_smul]
+
+private theorem hadamard_isHermitian : hadamard.IsHermitian := by
+  rw [Matrix.IsHermitian]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [hadamard, Matrix.conjTranspose_apply, Matrix.smul_apply, smul_eq_mul]
+
+/-- The Hadamard gate is unitary: `H ∈ unitaryGroup`. -/
+theorem hadamard_isUnitary : hadamard ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
+  rw [Matrix.mem_unitaryGroup_iff]
+  have hstar : star hadamard = hadamard := by
+    rw [Matrix.star_eq_conjTranspose]
+    exact hadamard_isHermitian
+  rw [hstar, hadamard_sq]
+
+/-- Conjugation by Hadamard turns σ_z into σₓ: `H σ_z H = σₓ`. -/
+theorem hadamard_mul_pauliZ_mul_hadamard : hadamard * pauliZ * hadamard = pauliX := by
+  simp only [hadamard]
+  rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, m_mul_pauliZ_mul_m,
+    smul_smul, hadamard_coeff_sq, one_smul]
+
+/-- Conjugation by Hadamard turns σₓ into σ_z: `H σₓ H = σ_z` (the dual of `H σ_z H = σₓ`). -/
+theorem hadamard_mul_pauliX_mul_hadamard : hadamard * pauliX * hadamard = pauliZ := by
+  simp only [hadamard]
+  rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, m_mul_pauliX_mul_m,
+    smul_smul, hadamard_coeff_sq, one_smul]
+
+end
 
 end PhysicsLib.QuantumMechanics

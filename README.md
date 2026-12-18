@@ -20,13 +20,13 @@ a textbook source and the file, is in **[CATALOG.md](CATALOG.md)**.
 | Area | Catalog rows | Folder |
 |---|---:|---|
 | Basics | 1 | `PhysicsLib/Basic.lean` |
-| Classical mechanics | 30 | `PhysicsLib/ClassicalMechanics/` |
-| Electromagnetism | 30 | `PhysicsLib/Electromagnetism/` |
-| Quantum mechanics | 50 | `PhysicsLib/QuantumMechanics/` |
-| **Total** | **111** | |
+| Classical mechanics | 134 | `PhysicsLib/ClassicalMechanics/` |
+| Electromagnetism | 62 | `PhysicsLib/Electromagnetism/` |
+| Quantum mechanics | 129 | `PhysicsLib/QuantumMechanics/` |
+| **Total** | **326** | |
 
-Of the 111 catalog rows, 7 are definitions (`coulombConstant`, `coulombField`, `planeWaveE`,
-`planeWaveB`, `energyDensity`, `poynting`, `lorentzForce`); the rest are theorems.
+Most catalog rows are theorems; a few are definitions (for example `coulombField`, `planeWaveE`,
+`energyDensity`, `poynting`).
 Counts are taken from CATALOG.md at the time of writing and will change as results are added.
 
 Some representative statements (all in namespace `PhysicsLib`):

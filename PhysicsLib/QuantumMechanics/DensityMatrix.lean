@@ -159,6 +159,98 @@ theorem purity_nonneg (ρ : Matrix n n ℂ) (hρ : IsDensityMatrix ρ) : 0 ≤ p
   rw [purity_eq_sum_eigenvalues_sq ρ hHer]
   exact Finset.sum_nonneg fun i _ => sq_nonneg _
 
+/-- **Purity equals one iff the state is pure** (N&C Exercise 2.71): a qubit density matrix
+`ρ` has purity `tr(ρ²) = 1` exactly when it is a pure state `ρ = |ψ⟩⟨ψ|` for some unit
+vector `ψ`. The eigenvalues of a density matrix are non-negative and sum to `1`; purity `1`
+forces `∑ λᵢ² = 1 = (∑ λᵢ)²`, i.e. `λ₀λ₁ = 0`, so one eigenvalue is `1` and the other `0`.
+The spectral decomposition `ρ = U D Uᴴ` then collapses to the single surviving eigenvector
+column, `ρ = |uⱼ⟩⟨uⱼ|`. -/
+theorem purity_eq_one_iff (ρ : Matrix (Fin 2) (Fin 2) ℂ) (hρ : IsDensityMatrix ρ) :
+    purity ρ = 1 ↔ ∃ ψ : Fin 2 → ℂ, ∑ i, star (ψ i) * ψ i = 1 ∧ ρ = ketBra ψ := by
+  constructor
+  · intro hpur
+    obtain ⟨hHer, _, htr⟩ := hρ
+    -- the two eigenvalues sum to the trace `1`
+    have hsum' : ∑ i : Fin 2, hHer.eigenvalues i = 1 := by
+      have hsum : ∑ i : Fin 2, (hHer.eigenvalues i : ℂ) = 1 := by
+        have := hHer.trace_eq_sum_eigenvalues
+        rw [htr] at this
+        exact this.symm
+      exact_mod_cast hsum
+    -- purity `1` means the eigenvalues square-sum to `1`
+    have hsumsq : ∑ i : Fin 2, hHer.eigenvalues i ^ 2 = 1 := by
+      rw [← purity_eq_sum_eigenvalues_sq ρ hHer, hpur]
+    simp only [Fin.sum_univ_two] at hsum' hsumsq
+    -- hence the two eigenvalues multiply to `0`
+    have hprod : hHer.eigenvalues 0 * hHer.eigenvalues 1 = 0 := by
+      nlinarith
+    rcases mul_eq_zero.mp hprod with h0 | h1
+    · -- case λ₀ = 0, λ₁ = 1: ρ is the projector onto the second eigenvector column
+      have hev1 : hHer.eigenvalues 1 = 1 := by linarith
+      set U := hHer.eigenvectorUnitary
+      set D := (Matrix.diagonal (((↑) : ℝ → ℂ) ∘ hHer.eigenvalues) :
+        Matrix (Fin 2) (Fin 2) ℂ)
+      have hdec : ρ = (U : Matrix (Fin 2) (Fin 2) ℂ) * D * star (U : Matrix (Fin 2) (Fin 2) ℂ) := by
+        rw [hHer.spectral_theorem]
+        rfl
+      have hUU : star (U : Matrix (Fin 2) (Fin 2) ℂ) * (U : Matrix (Fin 2) (Fin 2) ℂ) = 1 :=
+        Unitary.coe_star_mul_self U
+      refine ⟨fun a => (U : Matrix (Fin 2) (Fin 2) ℂ) a 1, ?_, ?_⟩
+      · -- the eigenvector column is normalised
+        have hnorm : (star (U : Matrix (Fin 2) (Fin 2) ℂ) *
+            (U : Matrix (Fin 2) (Fin 2) ℂ)) 1 1 = 1 := by
+          rw [hUU]
+          simp
+        simp only [Matrix.mul_apply, Matrix.star_apply] at hnorm
+        simpa using hnorm
+      · -- ρ = |u₁⟩⟨u₁|
+        have hD00 : D 0 0 = 0 := by
+          simp [D, Matrix.diagonal_apply, Function.comp_apply, h0]
+        have hD01 : D 0 1 = 0 := by
+          simp [D, Matrix.diagonal_apply]
+        have hD10 : D 1 0 = 0 := by
+          simp [D, Matrix.diagonal_apply]
+        have hD11 : D 1 1 = 1 := by
+          simp [D, Matrix.diagonal_apply, Function.comp_apply, hev1]
+        ext a b
+        simp [ketBra, hdec, Matrix.mul_apply, Matrix.star_apply, Fin.sum_univ_two,
+          hD00, hD01, hD10, hD11]
+        <;> ring
+    · -- case λ₁ = 0, λ₀ = 1: ρ is the projector onto the first eigenvector column
+      have hev0 : hHer.eigenvalues 0 = 1 := by linarith
+      set U := hHer.eigenvectorUnitary
+      set D := (Matrix.diagonal (((↑) : ℝ → ℂ) ∘ hHer.eigenvalues) :
+        Matrix (Fin 2) (Fin 2) ℂ)
+      have hdec : ρ = (U : Matrix (Fin 2) (Fin 2) ℂ) * D * star (U : Matrix (Fin 2) (Fin 2) ℂ) := by
+        rw [hHer.spectral_theorem]
+        rfl
+      have hUU : star (U : Matrix (Fin 2) (Fin 2) ℂ) * (U : Matrix (Fin 2) (Fin 2) ℂ) = 1 :=
+        Unitary.coe_star_mul_self U
+      refine ⟨fun a => (U : Matrix (Fin 2) (Fin 2) ℂ) a 0, ?_, ?_⟩
+      · -- the eigenvector column is normalised
+        have hnorm : (star (U : Matrix (Fin 2) (Fin 2) ℂ) *
+            (U : Matrix (Fin 2) (Fin 2) ℂ)) 0 0 = 1 := by
+          rw [hUU]
+          simp
+        simp only [Matrix.mul_apply, Matrix.star_apply] at hnorm
+        simpa using hnorm
+      · -- ρ = |u₀⟩⟨u₀|
+        have hD00 : D 0 0 = 1 := by
+          simp [D, Matrix.diagonal_apply, Function.comp_apply, hev0]
+        have hD01 : D 0 1 = 0 := by
+          simp [D, Matrix.diagonal_apply]
+        have hD10 : D 1 0 = 0 := by
+          simp [D, Matrix.diagonal_apply]
+        have hD11 : D 1 1 = 0 := by
+          simp [D, Matrix.diagonal_apply, Function.comp_apply, h1]
+        ext a b
+        simp [ketBra, hdec, Matrix.mul_apply, Matrix.star_apply, Fin.sum_univ_two,
+          hD00, hD01, hD10, hD11]
+        <;> ring
+  · rintro ⟨ψ, hψ, hρψ⟩
+    rw [hρψ]
+    exact purity_ketBra ψ hψ
+
 end
 
 end

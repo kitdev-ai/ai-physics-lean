@@ -4,11 +4,20 @@ import PhysicsLib.ClassicalMechanics.HarmonicOscillator
 import PhysicsLib.ClassicalMechanics.Projectile
 import PhysicsLib.ClassicalMechanics.Newton
 import PhysicsLib.ClassicalMechanics.AngularMomentum
+import PhysicsLib.ClassicalMechanics.Rigid
+import PhysicsLib.ClassicalMechanics.TwoBody
+import PhysicsLib.ClassicalMechanics.Kepler
+import PhysicsLib.ClassicalMechanics.Lagrangian
+import PhysicsLib.ClassicalMechanics.Noether
+import PhysicsLib.ClassicalMechanics.Binet
+import PhysicsLib.ClassicalMechanics.Hamiltonian
 import PhysicsLib.QuantumMechanics.PauliMatrices
 import PhysicsLib.QuantumMechanics.DensityMatrix
 import PhysicsLib.QuantumMechanics.Expectation
 import PhysicsLib.QuantumMechanics.TimeEvolution
 import PhysicsLib.QuantumMechanics.SpinRotations
+import PhysicsLib.QuantumMechanics.Bloch
+import PhysicsLib.QuantumMechanics.TwoQubit
 import PhysicsLib.Electromagnetism.Basic
 import PhysicsLib.Electromagnetism.VectorCalculus
 import PhysicsLib.Electromagnetism.Coulomb
@@ -16,3 +25,4 @@ import PhysicsLib.Electromagnetism.PlaneWave
 import PhysicsLib.Electromagnetism.EnergyPoynting
 import PhysicsLib.Electromagnetism.LorentzForce
 import PhysicsLib.Electromagnetism.Circuits
+import PhysicsLib.Electromagnetism.Duality
